@@ -28,6 +28,8 @@ def parse(text):
         if isinstance(data.get("sample_data"), str):
             return parse(data["sample_data"])
         raise ValueError("unexpected JSON object: " + text[:200])
+    if isinstance(data, list) and data and isinstance(data[0], dict) and "text" in data[0] and "date" not in data[0]:
+        return parse("".join(x.get("text", "") for x in data))
     if isinstance(data, list):
         out = []
         for r in data:

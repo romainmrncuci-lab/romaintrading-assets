@@ -25,6 +25,8 @@ def unwrap(text):
         d = json.loads(text)
     except Exception:
         return text
+    if isinstance(d, list) and d and isinstance(d[0], dict) and 'text' in d[0] and 'date' not in d[0]:
+        return unwrap(''.join(x.get('text', '') for x in d))
     if isinstance(d, dict):
         for k in ('result', 'sample_data'):
             if isinstance(d.get(k), str):
@@ -298,7 +300,7 @@ li.neu::before{{background:#A78BFA;box-shadow:0 0 10px #A78BFA}}
 <div class="hr"><small>{fdate(asof)}</small><b>Où trader cette semaine ?</b></div></div>
 <div class="glow"></div>
 <div class="cols">{panel('EUROPE', eu)}{panel('ÉTATS-UNIS', us)}</div>
-<div class="foot"><b>@romaintrading</b><span>Graphiques daily · MME 8, MME 21, SMA 50, SMA 200 · Europe via ETF · ceci n'est pas un conseil en investissement</span></div>
+<div class="foot"><b>@romaintrades</b><span>Graphiques daily · MME 8, MME 21, SMA 50, SMA 200 · Europe via ETF · ceci n'est pas un conseil en investissement</span></div>
 </body></html>"""
 
 with sync_playwright() as p:

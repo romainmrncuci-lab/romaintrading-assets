@@ -9,7 +9,7 @@ Large results are already saved to files (their path is taken from the result); 
 import glob, json, os, re, sys
 
 out, work = sys.argv[1], (sys.argv[2] if len(sys.argv) > 2 else '.')
-transcript = max(glob.glob(os.path.expanduser('~/.claude/projects/*/*.jsonl')), key=os.path.getmtime)
+transcript = max(glob.glob(os.path.expanduser('~/.claude/projects/*/*.jsonl')) + glob.glob('/root/.claude/projects/*/*.jsonl'), key=os.path.getmtime)
 KEYS = {('indexes', '^IXIC'): 'IXIC', ('indexes', '^GSPC'): 'GSPC',
         ('TIME_SERIES_DAILY', 'EXSA.DEX'): 'EXSA_D', ('TIME_SERIES_WEEKLY', 'EXSA.DEX'): 'EXSA_W',
         ('TIME_SERIES_DAILY', 'CAC.PAR'): 'CAC_D', ('TIME_SERIES_WEEKLY', 'CAC.PAR'): 'CAC_W'}
@@ -32,7 +32,7 @@ for line in open(transcript):
             c = b.get('content')
             text = c if isinstance(c, str) else ''.join(x.get('text', '') for x in c or [] if isinstance(x, dict))
             key = uses[b['tool_use_id']]
-            m = re.search(r'saved to (/\S+?\.txt)', text)
+            m = re.search(r'saved to:? (/\S+?\.(?:txt|json))', text)
             if m and os.path.exists(m.group(1)):
                 found[key] = m.group(1)
             elif text.lstrip().startswith(('timestamp', '[')):
